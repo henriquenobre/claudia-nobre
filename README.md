@@ -3,6 +3,7 @@
 Documentação da marca e do negócio, publicada no GitHub Pages.
 
 - `index.html`: página inicial, com as seções do site
+- `divulgacao.html`: artes, textos e roteiros para Instagram e WhatsApp. Conteúdo em `assets/divulgacao.js`, desenho dos modelos em `assets/modelos.js`; `npm run divulgacao` refaz as imagens e o ZIP
 - `estrategia.html`: estratégia comercial, criptografada. Gerada por `npm run estrategia`; não editar à mão
 - `marca.html`: a marca (design system, downloads e como usar), com a logo Luz e sombra
 - `assets/marca.css`: cores, letras e elementos; as próximas páginas da empresa usam este arquivo

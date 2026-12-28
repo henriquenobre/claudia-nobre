@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "logos": "node gerar-logos.js",
-    "estrategia": "node publicar-estrategia.js"
+    "estrategia": "node publicar-estrategia.js",
+    "divulgacao": "node gerar-cenas.js && node exportar-divulgacao.js"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

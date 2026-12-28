@@ -15,10 +15,11 @@ if (!fs.existsSync(arqSenha)) {
 const senha = fs.readFileSync(arqSenha, 'utf8').toLowerCase().replace(/[^a-z0-9]/g, '');
 if (senha.length < 12) throw new Error('Senha curta demais em interno/senha.txt');
 
-const secoes = '<nav class="secoes" aria-label="Seções do site"><div class="miolo"><a href="index.html">Início</a><a href="marca.html">Design e logo</a><a href="estrategia.html" aria-current="page">Estratégia comercial</a></div></nav>';
+const secoes = '<nav class="secoes" aria-label="Seções do site"><div class="miolo"><a href="index.html">Início</a><a href="marca.html">Design e logo</a><a href="divulgacao.html">Divulgação</a><a href="estrategia.html" aria-current="page">Estratégia comercial</a></div></nav>';
 const pagina = fs.readFileSync(path.join(raiz, 'interno/estrategia.html'), 'utf8')
   .replaceAll('../assets/', 'assets/')
   .replaceAll('../marca.html', 'marca.html')
+  .replaceAll('../divulgacao.html', 'divulgacao.html')
   .replace('<body>', () => `<body>\n${secoes}`)
   .replace('</footer>', () => `<div class="miolo" style="display:block;margin-top:1.5rem"><button class="botao claro" type="button" onclick="try{localStorage.removeItem('cn-senha')}catch{};location.replace('index.html')">Sair neste aparelho</button></div></footer>`);
 
