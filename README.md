@@ -1,0 +1,9 @@
+# Cláudia Nobre Jardins
+
+Documentação da marca e do negócio, publicada no GitHub Pages.
+
+- `index.html`: página atual, com as cinco ideias de logo
+- `assets/logos/`: cada logo em SVG, só símbolo e completa com o nome
+- `ferramentas/`: gerador das logos (`npm install`, depois `npm run logos`)
+
+As fontes em `ferramentas/fontes` são do Google Fonts, sob licença OFL.
