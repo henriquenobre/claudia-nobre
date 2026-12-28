@@ -31,7 +31,7 @@ svg { fill: currentColor; }
 .prateleira {
   --tampo: 3.4rem;
   margin-bottom: -1px;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 1rem;
+  display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 1rem;
   padding: 0 max(1.25rem, (100% - 1120px) / 2);
   background: linear-gradient(#0003, #0000 .8rem) 0 calc(100% - var(--tampo) + .9rem) / 100% .8rem no-repeat,
               linear-gradient(var(--cimento), var(--cimento)) 0 100% / 100% var(--tampo) no-repeat;
@@ -42,6 +42,10 @@ svg { fill: currentColor; }
 .prateleira span { display: flex; align-items: center; justify-content: center; height: 2.5rem; font-weight: 700; }
 .prateleira a:hover span { text-decoration: underline; text-underline-offset: .2em; }
 .vaso svg { fill: #000; width: 100%; height: auto; overflow: visible; }
+
+a { color: inherit; font-weight: 700; text-underline-offset: .2em; }
+.leitura { padding: clamp(3rem, 7vw, 5rem) 0 1rem; }
+.leitura p { margin-top: .8rem; }
 
 .hoje { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem 3rem; align-items: center; padding: clamp(3rem, 7vw, 5rem) 0 2.5rem; }
 .hoje img { border-radius: 50%; border: 1px solid var(--linha); }
@@ -92,7 +96,7 @@ fieldset input:focus-visible + span { outline: 3px solid var(--miolo-lirio); out
 
 .escolha { padding: clamp(3rem, 7vw, 5rem) 0; }
 .escolha > p { margin-top: .6rem; }
-.votos { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8rem; margin: 1.6rem 0; }
+.votos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; margin: 1.6rem 0; }
 .voto { background: #fff; border: 2px solid var(--linha); border-radius: 6px; padding: 1.2rem .6rem .7rem; color: var(--folha); font-weight: 700; display: grid; justify-items: center; gap: .7rem; }
 .voto svg { width: min(100%, 96px); height: auto; aspect-ratio: 1; }
 .voto:hover { border-color: var(--folha); }
@@ -113,9 +117,9 @@ textarea::placeholder { color: #66736a; }
   .provas figure + figure { border-left: 0; border-top: 1px solid var(--linha); }
   .palco { width: min(80%, 320px); }
   .depois ol { grid-template-columns: 1fr 1fr; }
-  .votos { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 640px) {
+  .votos { grid-template-columns: 1fr 1fr; }
   .hoje { grid-template-columns: 1fr; }
   .hoje img { width: 130px; height: auto; }
   /* a prateleira vira uma fileira que desliza de lado */

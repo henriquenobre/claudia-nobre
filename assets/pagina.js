@@ -95,7 +95,7 @@ opcoes.addEventListener('submit', (e) => e.preventDefault());
 atualiza();
 
 /* ---------- Escolha ---------- */
-const guarda = { le() { try { return JSON.parse(localStorage.getItem('cn-logo')) || {}; } catch { return {}; } }, poe(v) { try { localStorage.setItem('cn-logo', JSON.stringify(v)); } catch { /* sem armazenamento */ } } };
+const guarda = { le() { try { return JSON.parse(localStorage.getItem(document.body.dataset.rodada)) || {}; } catch { return {}; } }, poe(v) { try { localStorage.setItem(document.body.dataset.rodada, JSON.stringify(v)); } catch { /* sem armazenamento */ } } };
 const salvo = guarda.le(), favoritas = new Set(salvo.favoritas || []);
 const recado = document.getElementById('recado'), zap = document.getElementById('zap');
 recado.value = salvo.recado || '';
