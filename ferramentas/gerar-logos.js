@@ -6,6 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import paper from 'paper/dist/paper-core.js';
 import opentype from 'opentype.js';
+import { Resvg } from '@resvg/resvg-js';
+import { zipSync } from 'fflate';
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.join(aqui, '..');
@@ -160,6 +162,14 @@ function luz() {
   const meio = rect(75.5, 0, 49, 200), esq = rect(0, 0, 75.5, 200);
   return uni([copa().intersect(uni([meio, esq]), opt), casca, ...nervurasLado()]);
 }
+// versão reduzida da Luz e sombra: traço grosso e menos nervuras, para tamanho pequeno e gravação
+function luzReduzida() {
+  const e = 10, w = 16;
+  const cheia = contorno().subtract(nCopa(w), opt);
+  const casca = cheia.subtract(contorno(-e).subtract(nCopa(w + 2 * e), opt), opt);
+  const esq = cheia.intersect(rect(0, 0, 124.5, 200), opt);
+  return uni([esq, casca, traco('M136 97 C145 91 152 86 160 80', 8, 6), traco('M136 124 C147 123 156 122 165 121', 8, 6)]);
+}
 // a árvore de galhos abertos, em linhas
 const galhos = (w) => [
   traco('M100 214 C99 170 101 120 100 34', w * 1.7, w * .55),
@@ -291,8 +301,60 @@ for (const [id, m] of Object.entries(marcas)) {
   if (terceira.includes(id)) { const v = vertical(m, mk); salva(id, 'vertical', v, vb(v.bounds, 2)); }
 }
 
+/* ---------- Kit da marca escolhida (Luz e sombra): SVG, PNG e PDF para baixar ---------- */
+const COR = { verde: '#1f3b2c', creme: '#f6efdc', preto: '#000000', areia: '#dccba4' };
+const kit = path.join(raiz, 'assets/marca'), pacote = {};
+fs.mkdirSync(kit, { recursive: true });
+function grava(nome, dados) {
+  const b = typeof dados === 'string' ? Buffer.from(dados) : dados;
+  fs.writeFileSync(path.join(kit, nome), b);
+  pacote[`claudia-nobre-logo/${nome}`] = new Uint8Array(b);
+}
+// PDF de uma página, em vetor, para gráfica. camadas: [{ p, cor }]
+function pdf(box, camadas) {
+  const [x, y, w, h] = box, k = 400 / Math.max(w, h), f = (n) => n.toFixed(3);
+  const pt = (q) => `${f((q.x - x) * k)} ${f((y + h - q.y) * k)}`;
+  const desenho = camadas.map(({ p, cor }) => {
+    const rgb = [1, 3, 5].map((i) => f(parseInt(cor.slice(i, i + 2), 16) / 255)).join(' ');
+    return `${rgb} rg\n` + (p.children || [p]).map((c) => `${pt(c.firstSegment.point)} m\n` + c.curves.map((v) => `${pt(v.point1.add(v.handle1))} ${pt(v.point2.add(v.handle2))} ${pt(v.point2)} c`).join('\n') + '\nh').join('\n') + '\nf';
+  }).join('\n');
+  const obj = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${f(w * k)} ${f(h * k)}]/Contents 4 0 R/Resources<<>>>>`, `<</Length ${desenho.length}>>\nstream\n${desenho}\nendstream`];
+  let s = '%PDF-1.4\n'; const pos = [];
+  obj.forEach((o, i) => { pos.push(s.length); s += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const ini = s.length;
+  return s + `xref\n0 5\n0000000000 65535 f \n${pos.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer<</Size 5/Root 1 0 R>>\nstartxref\n${ini}\n%%EOF\n`;
+}
+const svgDe = (box, camadas) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}"><title>Cláudia Nobre Jardins</title>${camadas.map(({ p, cor }) => `<path fill="${cor}" d="${num(p.pathData)}"/>`).join('')}</svg>\n`;
+const png = (svg, largura) => new Resvg(svg, { fitTo: { mode: 'width', value: largura }, font: { loadSystemFonts: false } }).render().asPng();
+function exporta(nome, box, camadas, largura = 2000) {
+  const s = svgDe(box, camadas);
+  grava(`${nome}.svg`, s); grava(`${nome}.png`, png(s, largura)); grava(`${nome}.pdf`, pdf(box, camadas));
+}
+{
+  const m = marcas.luz, simb = luz(), red = luzReduzida();
+  const cx = (p, folga = 2) => { const b = p.bounds; return [b.x - folga, b.y - folga, b.width + 2 * folga, b.height + 2 * folga].map((n) => +n.toFixed(1)); };
+  const vert = vertical(m, simb);
+  salva('luz', 'reduzida', red, '0 0 200 200');
+  if (!process.argv.includes('--sem-kit')) {
+  const versoes = { horizontal: horizontal('luz', m, simb), vertical: vert, simbolo: simb, reduzida: red };
+  for (const [v, p] of Object.entries(versoes)) for (const c of ['verde', 'creme', 'preto']) exporta(`claudia-nobre-${v}-${c}`, cx(p), [{ p, cor: COR[c] }], v === 'horizontal' ? 2400 : 2000);
+  // selo redondo: o disco tem a cor do nome do arquivo
+  const c = vert.bounds.center, R = 214, disco = circ(R, c);
+  for (const [n, fundo, tinta] of [['verde', COR.verde, COR.creme], ['creme', COR.creme, COR.verde], ['preto', COR.preto, '#ffffff']]) exporta(`claudia-nobre-selo-${n}`, cx(disco), [{ p: disco, cor: fundo }, { p: vert, cor: tinta }]);
+  // foto de perfil: quadrada, porque Instagram e WhatsApp já cortam em círculo
+  const q = rect(-60, -60, 320, 320);
+  grava('claudia-nobre-foto-de-perfil.png', png(svgDe([-60, -60, 320, 320], [{ p: q, cor: COR.verde }, { p: red, cor: COR.creme }]), 1080));
+  // estampa que se repete sem emenda
+  const d = num(simb.pathData), um = (x, y) => `<path transform="translate(${x} ${y}) scale(.5)" d="${d}"/>`;
+  const est = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260"><rect width="260" height="260" fill="${COR.creme}"/><g fill="${COR.verde}">${um(15, 15)}${um(145, 145)}</g></svg>\n`;
+  grava('claudia-nobre-estampa.svg', est); grava('claudia-nobre-estampa.png', png(est, 2000));
+  fs.writeFileSync(path.join(kit, 'claudia-nobre-logo.zip'), zipSync(pacote, { level: 6, mtime: new Date(2026, 11, 28) }));
+  }
+}
+
 // cada página recebe só os símbolos que usa
-for (const pagina of ['index.html', 'rodada-2.html', 'rodada-1.html']) {
+for (const pagina of ['index.html', 'rodada-3.html', 'rodada-2.html', 'rodada-1.html']) {
   const html = path.join(raiz, pagina), s = fs.readFileSync(html, 'utf8');
   const usados = simbolos.filter((x) => s.includes(`href="#${x.match(/id="([^"]+)"/)[1]}"`));
   fs.writeFileSync(html, s.replace(/<!-- logos:inicio -->[\s\S]*?<!-- logos:fim -->/, () => `<!-- logos:inicio -->\n${usados.join('\n')}\n<!-- logos:fim -->`));
