@@ -354,7 +354,7 @@ function exporta(nome, box, camadas, largura = 2000) {
 }
 
 // cada página recebe só os símbolos que usa
-for (const pagina of ['index.html', 'rodada-3.html', 'rodada-2.html', 'rodada-1.html']) {
+for (const pagina of ['marca.html', 'rodada-3.html', 'rodada-2.html', 'rodada-1.html']) {
   const html = path.join(raiz, pagina), s = fs.readFileSync(html, 'utf8');
   const usados = simbolos.filter((x) => s.includes(`href="#${x.match(/id="([^"]+)"/)[1]}"`));
   fs.writeFileSync(html, s.replace(/<!-- logos:inicio -->[\s\S]*?<!-- logos:fim -->/, () => `<!-- logos:inicio -->\n${usados.join('\n')}\n<!-- logos:fim -->`));

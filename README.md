@@ -2,7 +2,9 @@
 
 Documentação da marca e do negócio, publicada no GitHub Pages.
 
-- `index.html`: a marca (design system, downloads e como usar), com a logo Luz e sombra
+- `index.html`: página inicial, com as seções do site
+- `estrategia.html`: estratégia comercial, criptografada. Gerada por `npm run estrategia`; não editar à mão
+- `marca.html`: a marca (design system, downloads e como usar), com a logo Luz e sombra
 - `assets/marca.css`: cores, letras e elementos; as próximas páginas da empresa usam este arquivo
 - `assets/marca/`: logo em SVG, PNG e PDF, e o ZIP com tudo
 - `rodada-3.html`: terceira rodada, a partir da Copa, de onde saiu a escolhida

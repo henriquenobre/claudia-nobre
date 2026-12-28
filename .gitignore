@@ -1,1 +1,4 @@
 node_modules/
+
+# documentos da empresa que nao vao para o site publico
+interno/

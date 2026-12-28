@@ -2,7 +2,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "logos": "node gerar-logos.js"
+    "logos": "node gerar-logos.js",
+    "estrategia": "node publicar-estrategia.js"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

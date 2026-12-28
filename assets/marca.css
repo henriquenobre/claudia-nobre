@@ -162,3 +162,32 @@ footer p + p { margin-top: .6rem; }
   footer svg { max-width: 240px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Seções do site */
+.secoes { background: var(--creme); color: var(--verde); }
+.secoes .miolo { display: flex; gap: .2rem 1.4rem; overflow-x: auto; }
+.secoes a { padding: .6rem 0; min-height: 44px; display: flex; align-items: center; text-decoration: none; white-space: nowrap; font-weight: 500; font-size: 1.0625rem; }
+.secoes a:hover { text-decoration: underline; }
+.secoes a[aria-current] { font-weight: 800; box-shadow: inset 0 -3px var(--verde); }
+
+/* Página inicial */
+.inicial main { width: min(1120px, 100% - 2.5rem); min-height: 100vh; min-height: 100svh; margin-inline: auto; padding: clamp(1.8rem, 5vw, 3.5rem) 0; display: grid; grid-template-rows: auto 1fr; gap: clamp(1.8rem, 5vw, 3rem); }
+.inicial h1 img { width: min(300px, 75%); height: auto; }
+.portas { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.porta { display: flex; flex-direction: column; justify-content: flex-end; gap: 2rem; padding: clamp(1.5rem, 4vw, 2.8rem); border-radius: var(--raio); background: var(--creme); color: var(--verde); text-decoration: none; font-weight: 400; font-size: 1.25rem; line-height: 1.4; }
+.porta.escura { background: var(--verde); color: var(--creme); }
+.porta img { width: min(220px, 60%); height: auto; margin: 0 auto auto 0; }
+.porta strong { display: block; font: 400 clamp(1.9rem, 1.4rem + 1.8vw, 2.8rem)/1.1 var(--titulo); margin-bottom: .6rem; }
+.porta span { max-width: 32ch; }
+.porta:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+
+/* Entrada com senha */
+.entrada { width: min(420px, 100% - 2.5rem); margin: clamp(2.5rem, 10vh, 6rem) auto; }
+.entrada form { display: grid; gap: 1rem; margin-top: 1.4rem; }
+.entrada .erro { color: #8f3f24; font-weight: 700; min-height: 1.5em; }
+
+@media (max-width: 640px) {
+  .portas { grid-template-columns: 1fr; }
+  .porta img { width: 110px; }
+}
+@media print { .secoes { display: none; } }
