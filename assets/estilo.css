@@ -128,3 +128,29 @@ textarea::placeholder { color: #66736a; }
   .depois ol { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .prateleira .vaso { transition: none; } }
+
+/* Marca em uso */
+.uso { padding: clamp(3rem, 7vw, 5rem) 0 1rem; }
+.uso > p { margin-top: .6rem; }
+.uso h3 { font-size: 1.6rem; font-weight: 800; line-height: 1.15; color: var(--folha); margin: 2.6rem 0 1rem; }
+#marca-uso { position: sticky; top: 0; z-index: 2; background: var(--lirio); padding: .7rem 0; margin-top: 1rem; border-bottom: 1px solid var(--linha); }
+#marca-uso fieldset { margin: 0; min-width: 0; }
+#marca-uso legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#marca-uso span { border-color: #8b988e; color: var(--folha); }
+#marca-uso label:hover span { background: #fff; }
+#marca-uso input:checked + span { background: var(--folha); border-color: var(--folha); color: #fff; }
+.pecas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 1.2rem; }
+.pecas.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pecas figcaption { margin-top: .6rem; text-align: left; }
+.pecas [data-peca] > svg { width: 100%; height: auto; border-radius: 6px; }
+.pecas svg svg { fill: #000; overflow: visible; max-width: none; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; }
+@media (max-width: 640px) {
+  .pecas, .pecas.tres { grid-template-columns: minmax(0, 1fr); }
+  #marca-uso fieldset { flex-wrap: nowrap; overflow-x: auto; }
+  #marca-uso label { flex: none; }
+}
+
+/* Selo redondo da terceira rodada */
+.p-selo div { width: 210px; aspect-ratio: 1; border-radius: 50%; background: var(--folha); color: #f6efdc; display: grid; place-items: center; }
+.p-selo svg { width: 142px; height: 142px; }

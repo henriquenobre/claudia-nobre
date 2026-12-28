@@ -25,7 +25,7 @@ function faixa(d, w) {
   const eixo = new Path({ pathData: d, insert: false });
   const n = 40, a = [], b = [];
   for (let i = 0; i <= n; i++) {
-    const o = (eixo.length * i) / n;
+    const o = Math.min((eixo.length * i) / n, eixo.length);
     const p = eixo.getPointAt(o), v = eixo.getNormalAt(o).multiply(w / 2);
     a.push(p.add(v)); b.unshift(p.subtract(v));
   }
@@ -129,6 +129,68 @@ function folhagem() {
   return uni([c, d, uni([e, g]).subtract(v, opt)]);
 }
 
+/* ---------- Terceira rodada: a copa da árvore em traço botânico ---------- */
+// Traço que afina: largura w0 no começo e w1 na ponta, com a ponta redonda
+function traco(d, w0, w1 = w0) {
+  const eixo = new Path({ pathData: d, insert: false });
+  const n = 28, a = [], b = [];
+  for (let i = 0; i <= n; i++) {
+    const o = Math.min((eixo.length * i) / n, eixo.length), w = w0 + ((w1 - w0) * i) / n;
+    const p = eixo.getPointAt(o), v = eixo.getNormalAt(o).multiply(w / 2);
+    a.push(p.add(v)); b.unshift(p.subtract(v));
+  }
+  return uni([new Path({ segments: [...a, ...b], closed: true, insert: false }), circ(w1 / 2, eixo.lastSegment.point)]);
+}
+// Contorno da Copa; e desloca a borda para fora (+) ou para dentro (-)
+const contorno = (e = 0) => uni([circ(74 + e), ...[...Array(10).keys()].map((i) => circ(26.5 + e, polar(18 + i * 36, 68)))]);
+const nCopa = (w) => caminhosN(75.5, 124.5, 22, 178, w);
+const T = 5; // espessura do traço fino
+const nervurasLado = () => [
+  traco('M133 104 C146 97 158 88 170 80', T, 2.6), traco('M133 122 C148 121 162 121 178 119', T, 2.6),
+  traco('M133 84 C141 74 147 62 152 48', T, 2.6), traco('M133 142 C142 145 150 150 158 158', T, 2.6)];
+// a Copa inteira só em linha, com nervuras de folha
+function copaTraco() {
+  const casca = copa().subtract(contorno(-T).subtract(nCopa(13 + 2 * T), opt), opt);
+  const dir = nervurasLado(), esq = nervurasLado().map((p) => { p.rotate(180, C); return p; });
+  return uni([casca, ...dir, ...esq]);
+}
+// como na planta baixa: um lado na luz, outro na sombra
+function luz() {
+  const casca = copa().subtract(contorno(-T).subtract(nCopa(13 + 2 * T), opt), opt);
+  const meio = rect(75.5, 0, 49, 200), esq = rect(0, 0, 75.5, 200);
+  return uni([copa().intersect(uni([meio, esq]), opt), casca, ...nervurasLado()]);
+}
+// a árvore de galhos abertos, em linhas
+const galhos = (w) => [
+  traco('M100 214 C99 170 101 120 100 34', w * 1.7, w * .55),
+  ...[[1, 0], [-1, 9]].flatMap(([s, dy]) => {
+    const x = (v) => 100 + s * v;
+    return [
+      traco(`M100 ${160 - dy} C${x(18)} ${146 - dy} ${x(40)} ${142 - dy} ${x(62)} ${143 - dy * .3}`, w, w * .5),
+      traco(`M100 ${132 - dy} C${x(22)} ${116 - dy} ${x(46)} ${106 - dy} ${x(74)} ${104 - dy}`, w, w * .5),
+      traco(`M100 ${104 - dy} C${x(16)} ${88 - dy} ${x(36)} ${74 - dy} ${x(58)} ${66 - dy * .5}`, w, w * .5),
+      traco(`M100 ${78 - dy} C${x(8)} ${66 - dy} ${x(17)} ${54 - dy} ${x(27)} ${41 - dy * .4}`, w * .9, w * .5),
+    ];
+  })];
+function ramos() { return contorno().subtract(uni(galhos(7)), opt); }
+// a árvore de lado: copa recortada em linha, tronco e galhos
+function arvore() {
+  const nuvem = (e) => uni([[100, 78, 50], [100, 108, 31], [100, 38, 31], [62, 50, 29], [138, 50, 29], [42, 84, 29], [158, 84, 29], [64, 112, 26], [136, 112, 26]].map(([x, y, r]) => circ(r + e, new Point(x, y))));
+  const casca = nuvem(0).subtract(nuvem(-T), opt);
+  const tronco = [traco('M100 189 C97 150 103 105 100 32', 11, 2.8), traco('M100 128 C82 116 66 113 50 112', 5.5, 2.6), traco('M100 116 C118 104 134 106 150 108', 5.5, 2.6),
+    traco('M100 100 C80 88 58 84 34 82', 5.5, 2.6), traco('M100 90 C120 78 142 80 166 78', 5.5, 2.6), traco('M100 74 C88 62 74 54 60 42', 5, 2.6), traco('M100 66 C112 54 126 48 140 38', 5, 2.6)];
+  const chao = [traco('M100 188 C118 188 132 189 142 192', 5), traco('M100 188 C82 188 68 189 58 192', 5)];
+  return encaixa(uni([casca, ...tronco, ...chao]), 190);
+}
+// folha de borda recortada que também é árvore: nervura vira tronco
+function folhaArvore() {
+  const bolas = [[100, 32, 21], [74, 54, 22], [126, 54, 22], [62, 88, 25], [138, 88, 25], [66, 122, 22], [134, 122, 22]];
+  const f = (e) => uni([rect(64, 52, 72, 72), circ(20 + e, new Point(100, 132)), P(`M100 ${20 - e} C${140 + e} 50 ${142 + e} 120 100 ${164 + e} C${58 - e} 120 ${60 - e} 50 100 ${20 - e}Z`), ...bolas.map(([x, y, r]) => circ(r + e, new Point(x, y)))]);
+  const v = [traco('M103 206 C98 180 101 120 100 26', 7.5, 2.6), traco('M100 74 C92 66 82 58 72 50', T, 2.4), traco('M100 74 C108 66 118 58 128 50', T, 2.4),
+    traco('M100 108 C86 98 70 92 52 87', T, 2.4), traco('M100 108 C114 98 130 92 148 87', T, 2.4), traco('M100 138 C88 130 74 126 60 124', T, 2.4), traco('M100 138 C112 130 126 126 140 124', T, 2.4)];
+  return encaixa(uni([f(0).subtract(f(-T), opt), ...v]), 192);
+}
+
 /* ---------- 5. Acento: o acento do á vira folha ---------- */
 const fonte = {};
 const abre = (f) => (fonte[f] ??= opentype.loadSync(path.join(aqui, 'fontes', f)));
@@ -142,12 +204,12 @@ function acentoFolha(x, y, k) {
   return l;
 }
 function comAcento(corpo, f) {
-  // monta "cláudia" com "a" sem acento e posiciona a folha sobre ele
+  // monta "Cláudia" com "a" sem acento e posiciona a folha sobre ele
   const ft = abre(f);
   const larg = (s) => ft.getAdvanceWidth(s, corpo, { kerning: true });
-  const base = texto('claudia', f, corpo);
+  const base = texto('Claudia', f, corpo);
   const a = texto('a', f, corpo);
-  const x = larg('cl') + a.bounds.center.x;
+  const x = larg('Cl') + a.bounds.center.x;
   return uni([base, acentoFolha(x - corpo * 0.045, a.bounds.top - corpo * 0.045, corpo / 125)]);
 }
 function acento() {
@@ -168,13 +230,18 @@ const marcas = {
   monograma: { nome: 'Monograma', des: monograma, fonte: 'Alata-Regular.ttf', caixa: (s) => s },
   rafis: { nome: 'Ráfis', des: rafis, fonte: 'Marcellus-Regular.ttf', caixa: (s) => s.toUpperCase(), esp: 0.06 },
   lirio: { nome: 'Lírio', des: lirio, fonte: 'Belleza-Regular.ttf', caixa: (s) => s },
-  canteiro: { nome: 'Canteiro', des: canteiro, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s.toLowerCase() },
-  cerca: { nome: 'Cerca viva', des: cerca, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s.toLowerCase() },
-  caminho: { nome: 'Caminho', des: caminho, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s.toLowerCase() },
-  folha: { nome: 'Folha', des: folhaN, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s.toLowerCase() },
-  copa: { nome: 'Copa', des: copa, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s.toLowerCase() },
-  folhagem: { nome: 'Folhagem', des: folhagem, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s.toLowerCase() },
-  acento: { nome: 'Acento', des: acento, fonte: 'YoungSerif-Regular.ttf', caixa: (s) => s.toLowerCase() },
+  canteiro: { nome: 'Canteiro', des: canteiro, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s },
+  cerca: { nome: 'Cerca viva', des: cerca, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s },
+  caminho: { nome: 'Caminho', des: caminho, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s },
+  folha: { nome: 'Folha', des: folhaN, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s },
+  copa: { nome: 'Copa', des: copa, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s },
+  folhagem: { nome: 'Folhagem', des: folhagem, fonte: 'Prompt-SemiBold.ttf', caixa: (s) => s },
+  ramos: { nome: 'Ramos', des: ramos, fonte: 'Gloock-Regular.ttf', caixa: (s) => s },
+  luz: { nome: 'Luz e sombra', des: luz, fonte: 'Gloock-Regular.ttf', caixa: (s) => s },
+  traco: { nome: 'Traço', des: copaTraco, fonte: 'GildaDisplay-Regular.ttf', caixa: (s) => s },
+  arvore: { nome: 'Árvore', des: arvore, fonte: 'GildaDisplay-Regular.ttf', caixa: (s) => s },
+  nervura: { nome: 'Nervura', des: folhaArvore, fonte: 'GildaDisplay-Regular.ttf', caixa: (s) => s },
+  acento: { nome: 'Acento', des: acento, fonte: 'YoungSerif-Regular.ttf', caixa: (s) => s },
 };
 
 function nomeEmDuasLinhas(m, id) {
@@ -196,6 +263,16 @@ function horizontal(id, m, marca) {
   return new CompoundPath({ children: [mk, l1, l2, jd].flatMap((p) => (p.children ? p.children.map((c) => c.clone(opt)) : [p.clone(opt)])), insert: false });
 }
 
+// símbolo em cima, nome embaixo: para selo redondo, sacola e etiqueta
+function vertical(m, marca) {
+  const nome = texto('Cláudia Nobre', m.fonte, 46), jd = texto('JARDINS', m.fonte, 19, 0.34);
+  const mk = marca.clone(opt); alt(mk, 190);
+  mk.position = new Point(0, 95);
+  nome.translate(new Point(-nome.bounds.center.x, 216 - nome.bounds.top));
+  jd.translate(new Point(-jd.bounds.center.x, nome.bounds.bottom + 15 - jd.bounds.top));
+  return new CompoundPath({ children: [mk, nome, jd].flatMap((p) => (p.children ? p.children.map((c) => c.clone(opt)) : [p.clone(opt)])), insert: false });
+}
+
 const num = (s) => s.replace(/-?\d+\.\d+/g, (n) => String(+(+n).toFixed(2)));
 const vb = (b, m = 0) => [b.x - m, b.y - m, b.width + 2 * m, b.height + 2 * m].map((n) => +n.toFixed(1)).join(' ');
 const simbolos = [];
@@ -205,15 +282,17 @@ function salva(id, tipo, p, box) {
   fs.writeFileSync(path.join(raiz, 'assets/logos', `${id}-${tipo}.svg`),
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" fill="#1f3b2c"><title>Cláudia Nobre Jardins</title><path d="${d}"/></svg>\n`);
 }
+const terceira = ['copa', 'ramos', 'luz', 'traco', 'arvore', 'nervura'];
 for (const [id, m] of Object.entries(marcas)) {
   const mk = m.des();
   salva(id, 'simbolo', mk, '0 0 200 200');
   const h = horizontal(id, m, mk);
   salva(id, 'completa', h, vb(h.bounds, 2));
+  if (terceira.includes(id)) { const v = vertical(m, mk); salva(id, 'vertical', v, vb(v.bounds, 2)); }
 }
 
 // cada página recebe só os símbolos que usa
-for (const pagina of ['index.html', 'rodada-1.html']) {
+for (const pagina of ['index.html', 'rodada-2.html', 'rodada-1.html']) {
   const html = path.join(raiz, pagina), s = fs.readFileSync(html, 'utf8');
   const usados = simbolos.filter((x) => s.includes(`href="#${x.match(/id="([^"]+)"/)[1]}"`));
   fs.writeFileSync(html, s.replace(/<!-- logos:inicio -->[\s\S]*?<!-- logos:fim -->/, () => `<!-- logos:inicio -->\n${usados.join('\n')}\n<!-- logos:fim -->`));
