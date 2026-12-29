@@ -1,0 +1,25 @@
+/* Página "Para a sua IA": contexto em texto, legível para pessoas e para IAs. */
+.capa { background: var(--verde); color: var(--creme); padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+.capa h1 { color: var(--creme); max-width: 18ch; }
+.capa p { margin-top: 1.2rem; font-size: 1.35rem; line-height: 1.4; }
+.capa .pedido { background: var(--creme); color: var(--verde); border-radius: var(--raio); padding: 1.2rem 1.4rem; font-size: 1.1875rem; line-height: 1.5; max-width: 66ch; overflow-wrap: anywhere; }
+.capa .nota { font-size: 1.0625rem; }
+.acoes { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.2rem; }
+.botao.contorno { background: transparent; border-color: var(--creme); }
+main ul, main ol { padding-left: 1.3rem; margin-top: .8rem; max-width: 66ch; }
+main li + li { margin-top: .4rem; }
+.dicas h2 + ul { margin-bottom: 3rem; }
+.indice { columns: 2; column-gap: 3rem; }
+.indice li { break-inside: avoid; }
+.indice a { display: inline-block; padding: .3rem 0; }
+.parte { padding-top: clamp(3.5rem, 8vw, 6rem); }
+.parte p { margin-top: .8rem; overflow-wrap: anywhere; }
+.parte h4 { margin-top: 1.8rem; }
+.parte h5 { margin-top: 1.2rem; font-size: 1.0625rem; }
+.parte li { overflow-wrap: anywhere; }
+.parte .rola { margin-top: 1rem; }
+.parte blockquote { background: var(--creme); border-radius: var(--raio); padding: 1rem 1.3rem; margin: .8rem 0 0; max-width: 66ch; }
+.parte blockquote p:first-child { margin-top: 0; }
+.parte pre { background: var(--creme); border-radius: var(--raio); padding: 1rem 1.3rem; margin-top: .8rem; max-width: 66ch; white-space: pre-wrap; font: inherit; }
+.parte pre code { font-weight: 400; }
+@media (max-width: 640px) { .indice { columns: 1; } }

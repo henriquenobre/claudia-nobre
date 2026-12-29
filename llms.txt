@@ -1,0 +1,16 @@
+# Cláudia Nobre Jardins
+
+> Paisagismo e jardinagem em Montes Claros, MG. Marca, divulgação e estratégia.
+
+- [Contexto completo para IA](https://henriquenobre.github.io/claudia-nobre/contexto.md): leia este primeiro
+- [Instruções para a IA](https://henriquenobre.github.io/claudia-nobre/ia/01-instrucoes-para-a-ia.md)
+- [Quem é a Cláudia](https://henriquenobre.github.io/claudia-nobre/ia/02-quem-sou.md)
+- [Negócio, preços e metas](https://henriquenobre.github.io/claudia-nobre/ia/03-negocio-precos-e-metas.md)
+- [Marca e design](https://henriquenobre.github.io/claudia-nobre/ia/04-marca-e-design.md)
+- [Instagram e WhatsApp](https://henriquenobre.github.io/claudia-nobre/ia/05-instagram-e-whatsapp.md)
+- [Posts, stories e vídeos](https://henriquenobre.github.io/claudia-nobre/ia/06-posts-stories-e-videos.md)
+- [Mensagens para clientes](https://henriquenobre.github.io/claudia-nobre/ia/07-mensagens-para-clientes.md)
+- [Projetos com IA e caderno do jardim](https://henriquenobre.github.io/claudia-nobre/ia/08-projetos-com-ia-e-caderno.md)
+- [Estudos e mercado](https://henriquenobre.github.io/claudia-nobre/ia/09-estudos-e-mercado.md)
+- [Pedidos prontos](https://henriquenobre.github.io/claudia-nobre/ia/10-pedidos-prontos.md)
+- [Mudanças e pendências](https://henriquenobre.github.io/claudia-nobre/ia/11-mudancas-e-pendencias.md)
